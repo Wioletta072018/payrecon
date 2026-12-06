@@ -1,0 +1,55 @@
+# Letter texts for payrecon. A mistake stops the start with a clear error.
+# Placeholders: {number} invoice number, {due} due date, {amount} amount still owed,
+# {days} days overdue, {company} PAYRECON_COMPANY_NAME. Write a literal brace as {{ or }}.
+# Any letter or field left out keeps the built-in text.
+
+# -3 days from the due date
+[pre_due]
+subject = "Нагадування: строк оплати рахунку №{number} — {due}"
+body = """
+Добрий день!
+
+Нагадуємо, що {due} настає строк оплати рахунку №{number} на суму {amount}.
+Якщо рахунок уже оплачено, просто проігноруйте цей лист.
+
+{company}"""
+
+# +1 days from the due date
+[overdue_1]
+subject = "Рахунок №{number} не оплачено"
+body = """
+Добрий день!
+
+Строк оплати рахунку №{number} на суму {amount} минув {due}. Якщо потрібна копія рахунку або оплата вже в дорозі, дайте відповідь на цей лист.
+
+{company}"""
+
+# +7 days from the due date
+[overdue_2]
+subject = "Прострочення {days} дн. за рахунком №{number}"
+body = """
+Добрий день!
+
+За рахунком №{number} лишається борг {amount}, прострочення {days} дн. Будь ласка, повідомте, коли плануєте оплату.
+
+{company}"""
+
+# +14 days from the due date
+[escalation]
+subject = "Борг за рахунком №{number}: просимо зв'язатися з нами"
+body = """
+Добрий день!
+
+Борг за рахунком №{number} — {amount}, прострочення {days} дн. Просимо зв'язатися з нами, щоб домовитися про строки.
+
+{company}"""
+
+# +30 days from the due date
+[final]
+subject = "Останнє нагадування за рахунком №{number}"
+body = """
+Добрий день!
+
+Борг за рахунком №{number} — {amount}, прострочення {days} дн. Це останнє автоматичне нагадування.
+
+{company}"""
