@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block title %}Зведення — payrecon{% endblock %}
+{% block content %}
+<h1>Зведення на {{ r.date }}</h1>
+<div class="card">
+  <table>
+    <tr><th>Відкритий борг</th><th>Прострочених рахунків</th><th>Платежі за статусами</th><th>Листи</th></tr>
+    <tr>
+      <td class="amount">{% for currency, cents in r.open_debt.items() %}{{ cents | money(currency) }}<br>{% else %}0{% endfor %}</td>
+      <td class="amount">{{ r.overdue_invoices }}</td>
+      <td>{% for status, n in r.transactions.items() %}{{ status }}: {{ n }}<br>{% endfor %}</td>
+      <td>{% for status, n in r.outbox.items() %}{{ status }}: {{ n }}<br>{% else %}<span class="muted">немає</span>{% endfor %}</td>
+    </tr>
+  </table>
+</div>
+<h1>Вивантаження для облікової системи</h1>
+<div class="card">
+  <p class="muted">Проведені платежі, по рядку на кожне рознесення: рахунок, клієнт, сума, хто провів.
+    Скасовані проведення не потрапляють. Формат для Excel відкривається подвійним клацанням; CSV — для скриптів та імпорту.</p>
+  <form method="get" action="/export/allocations.csv">
+    <label>з <input type="date" name="date_from"></label>
+    <label>по <input type="date" name="date_to"></label>
+    <select name="format"><option value="excel">Excel (;)</option><option value="csv">CSV (,)</option></select>
+    <button class="primary" type="submit">Завантажити</button>
+  </form>
+</div>
+<h1>Чи можна вмикати автомат</h1>
+<div class="card">
+  <p class="muted">Крок проводить платежі сам, лише якщо його ввімкнено в PAYRECON_AUTO_STEPS. Готовність —
+    коли верхня 95%-ва межа помилки за рішеннями бухгалтера не вища за 0,5%
+    (за нуля розбіжностей це близько 600 перевірених пропозицій).</p>
+  <table>
+    <tr><th>Крок</th><th>Перевірено</th><th>Збіглося</th><th>Точність</th><th>Помилка, не вища</th><th>Режим</th><th>Готовий до автомату</th></tr>
+    {% for step, s in r.steps.items() %}
+    <tr>
+      <td>{{ step }}</td>
+      <td>{{ s.reviewed }}</td>
+      <td>{{ s.agreed }}</td>
+      <td>{% if s.precision is not none %}{{ "%.2f" | format(s.precision * 100) }}%{% else %}—{% endif %}</td>
+      <td>{% if s.error_upper_95 is not none %}{{ "%.2f" | format(s.error_upper_95 * 100) }}%{% else %}—{% endif %}</td>
+      <td>{{ "автомат" if s.auto else "тінь" }}</td>
+      <td>{% if s.ready_for_auto %}<span class="yes">так</span>{% else %}<span class="no">ні</span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}
