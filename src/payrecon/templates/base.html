@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="uk">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}payrecon{% endblock %}</title>
+  <style>
+    :root { --fg: #1d2330; --muted: #667085; --line: #e4e7ec; --accent: #1f5eff; --bad: #b42318; --ok: #067647; --bg: #f8f9fb; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--fg); background: var(--bg); }
+    header { display: flex; gap: 24px; align-items: center; padding: 12px 24px; background: #fff; border-bottom: 1px solid var(--line); }
+    header b { font-size: 16px; }
+    header a { color: var(--fg); text-decoration: none; }
+    header .user { margin-left: auto; color: var(--muted); }
+    main { max-width: 1180px; margin: 0 auto; padding: 20px 24px 60px; }
+    h1 { font-size: 20px; margin: 0 0 12px; }
+    .muted { color: var(--muted); }
+    .card { background: #fff; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin-bottom: 12px; }
+    .row { display: grid; grid-template-columns: 110px 140px 1fr; gap: 12px; }
+    .amount { font-variant-numeric: tabular-nums; font-weight: 600; white-space: nowrap; }
+    .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; background: #eef2ff; color: #3538cd; }
+    .tag.queued { background: #fef3f2; color: var(--bad); }
+    .reason { margin: 8px 0; }
+    table { border-collapse: collapse; width: 100%; }
+    th, td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { font-weight: 600; color: var(--muted); font-size: 12px; text-transform: uppercase; letter-spacing: .02em; }
+    form { display: inline-flex; gap: 6px; align-items: center; margin: 6px 12px 0 0; }
+    button { font: inherit; padding: 5px 12px; border-radius: 6px; border: 1px solid var(--line); background: #fff; cursor: pointer; }
+    button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    select, input[type=text], input[type=date], input[type=search], input[type=file] { font: inherit; padding: 4px 6px; border: 1px solid var(--line); border-radius: 6px; background: #fff; }
+    .warn { background: #fffaeb; border: 1px solid #fedf89; color: #93370d; padding: 8px 12px; border-radius: 6px; margin-bottom: 8px; }
+    .ok-box { background: #ecfdf3; border: 1px solid #abefc6; color: var(--ok); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+    nav a.active { font-weight: 600; }
+    pre { white-space: pre-wrap; font: inherit; margin: 6px 0; }
+    .pager a { margin-right: 8px; }
+    .error { background: #fef3f2; border: 1px solid #fecdca; color: var(--bad); padding: 8px 12px; border-radius: 6px; margin-bottom: 12px; }
+    .filters a { margin-right: 12px; }
+    .yes { color: var(--ok); font-weight: 600; }
+    .no { color: var(--muted); }
+  </style>
+</head>
+<body>
+<header>
+  <b>payrecon</b>
+  <a href="/">Черга</a>
+  <a href="/upload">Завантаження</a>
+  <a href="/letters">Листи</a>
+  <a href="/clients">Клієнти</a>
+  <a href="/report">Зведення</a>
+  <span class="user">{{ user }}</span>
+</header>
+<main>
+{% for w in warnings or [] %}<div class="warn">{{ w }}</div>{% endfor %}
+{% block content %}{% endblock %}
+</main>
+</body>
+</html>
