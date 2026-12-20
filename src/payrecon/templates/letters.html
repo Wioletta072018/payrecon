@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Листи — payrecon{% endblock %}
+{% block content %}
+<h1>Листи боржникам</h1>
+<p class="filters">
+  <a href="/letters">Усі</a>
+  {% for s in statuses %}<a href="/letters?status={{ s }}">{{ {"pending": "у черзі", "sending": "надсилаються", "sent": "надіслані", "cancelled": "скасовані", "dead": "не доставлені"}[s] }} ({{ by_status.get(s, 0) }})</a>{% endfor %}
+</p>
+{% if error %}<div class="error">Не вдалося: {{ error }}</div>{% endif %}
+<div class="card">
+<table>
+  <tr><th>Створено</th><th>Рахунок</th><th>Кому</th><th>Лист</th><th>Статус</th><th></th></tr>
+  {% for message, number in letters %}
+  <tr>
+    <td class="muted">{{ message.created_at.strftime("%d.%m.%Y %H:%M") }}</td>
+    <td>{{ number or "—" }}</td>
+    <td>{{ message.recipient }}</td>
+    <td><details><summary>{{ message.subject }}</summary><pre>{{ message.body }}</pre></details></td>
+    <td>
+      {{ message.status }}{% if message.attempts %} · спроб {{ message.attempts }}{% endif %}
+      {% if message.status == "pending" and message.attempts %}<br><span class="muted">наступна: {{ message.next_attempt_at.strftime("%d.%m %H:%M") }} UTC</span>{% endif %}
+      {% if message.last_error %}<br><span class="muted">{{ message.last_error }}</span>{% endif %}
+    </td>
+    <td>
+      {% if message.status == "pending" %}
+      <form method="post" action="/ui/letters/{{ message.id }}/cancel"><button type="submit">Скасувати</button></form>
+      {% endif %}
+    </td>
+  </tr>
+  {% else %}
+  <tr><td colspan="6" class="muted">Листів немає.</td></tr>
+  {% endfor %}
+</table>
+</div>
+{% if pages > 1 %}<p class="pager">{% for p in range(1, pages + 1) %}<a href="/letters?page={{ p }}{% if status %}&status={{ status }}{% endif %}">{{ p }}</a>{% endfor %}</p>{% endif %}
+{% endblock %}
