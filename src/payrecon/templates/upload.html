@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}Завантаження — payrecon{% endblock %}
+{% block content %}
+<h1>Завантаження файлів</h1>
+{% if error %}<div class="error">Не завантажено: {{ error }}</div>{% endif %}
+{% if statement %}
+<div class="ok-box">
+  {{ file_name }}: формат {{ statement.format }}; рядків {{ statement.total }}, нових платежів {{ statement.new }},
+  уже були завантажені {{ statement.duplicates }}, вихідних пропущено {{ statement.skipped_outgoing }}.
+  {% if statement.matched %}
+  Зіставлення: проведено {{ statement.matched.posted }}, з пропозицією {{ statement.matched.proposed }},
+  без відповіді {{ statement.matched.queued }} — <a href="/">до черги</a>.
+  {% else %}
+  Зіставити зараз не вдалося; планувальник повторить це сам.
+  {% endif %}
+</div>
+{% endif %}
+{% if invoices %}
+<div class="ok-box">
+  {{ file_name }}: нових клієнтів {{ invoices.clients_new }}, нових рахунків {{ invoices.invoices_new }},
+  уже були завантажені {{ invoices.invoices_existing }} (завантажені рахунки не змінюються).
+</div>
+{% endif %}
+<div class="card">
+  <h1>Виписка банку</h1>
+  <p class="muted">Повторне завантаження тієї самої виписки або виписки за період, що перетинається, нічого не задвоїть.
+    Після завантаження нові платежі одразу зіставляються. Не більше {{ limit_mb }} МБ.</p>
+  <form method="post" action="/ui/upload/statement" enctype="multipart/form-data">
+    <input type="file" name="file" required>
+    <select name="format">
+      {% for key, label in formats.items() %}<option value="{{ key }}">{{ label }}</option>{% endfor %}
+    </select>
+    <button class="primary" type="submit">Завантажити</button>
+  </form>
+</div>
+<div class="card">
+  <h1>Рахунки з облікової системи</h1>
+  <p class="muted">CSV в UTF-8 з колонками number, issued_at, due_at, amount, currency, client_name,
+    client_tax_code, client_email (адреси через «;»). Дати — 2026-12-31, суми — з крапкою.
+    Клієнта шукають за кодом ЄДРПОУ або РНОКПП, без коду — за назвою; завантажені рахунки не змінюються.</p>
+  <form method="post" action="/ui/upload/invoices" enctype="multipart/form-data">
+    <input type="file" name="file" accept=".csv,text/csv" required>
+    <button class="primary" type="submit">Завантажити</button>
+  </form>
+</div>
+{% endblock %}
