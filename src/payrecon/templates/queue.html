@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+{% block title %}Черга — payrecon{% endblock %}
+{% block content %}
+<h1>Платежі на перевірці <span class="muted">({{ total }})</span></h1>
+<p class="filters">
+  <a href="/">Усі</a>
+  <a href="/?status=proposed">З пропозицією системи</a>
+  <a href="/?status=queued">Без відповіді</a>
+</p>
+{% if error %}<div class="error">Не вдалося: {{ error }}</div>{% endif %}
+{% for tx in items %}
+<div class="card">
+  <div class="row">
+    <div class="muted">{{ tx.booked_at }}</div>
+    <div class="amount">{{ tx.amount_cents | money(tx.currency) }}</div>
+    <div>
+      <b>{{ tx.payer_name or "платника не вказано" }}</b>
+      {% if tx.payer_tax_code %}<span class="muted">· код {{ tx.payer_tax_code }}</span>{% endif %}
+      {% if tx.payer_iban %}<span class="muted">· {{ tx.payer_iban }}</span>{% endif %}
+      <div>{{ tx.purpose }}</div>
+    </div>
+  </div>
+  {% if tx.decision %}
+  <div class="reason">
+    <span class="tag {{ tx.status }}">{{ tx.decision.rule }}</span>
+    {{ tx.decision.reason }}
+  </div>
+  {% if tx.decision.lines %}
+  <table>
+    <tr><th>Пропоноване проведення</th><th>Сума</th></tr>
+    {% for line in tx.decision.lines %}
+    <tr>
+      <td>{% if line.invoice_id %}{% for inv in tx.invoices if inv.id == line.invoice_id %}рахунок №{{ inv.number }} <span class="muted">до {{ inv.due_at }}</span>{% endfor %}{% else %}аванс клієнта{% endif %}</td>
+      <td class="amount">{{ line.amount_cents | money(tx.currency) }}</td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% endif %}
+  {% endif %}
+  {% if tx.decision and tx.decision.lines %}
+  <form method="post" action="/ui/transactions/{{ tx.id }}/confirm">
+    <button class="primary" type="submit">Підтвердити</button>
+  </form>
+  {% endif %}
+  <form method="post" action="/ui/transactions/{{ tx.id }}/assign">
+    {% if tx.invoices %}
+    <select name="invoice_id">
+      {% for inv in tx.invoices %}
+      <option value="{{ inv.id }}">№{{ inv.number }} — борг {{ inv.residual_cents | money(tx.currency) }}</option>
+      {% endfor %}
+    </select>
+    <span class="muted">або</span>
+    {% endif %}
+    <input type="text" name="invoice_number" placeholder="номер рахунку" size="10">
+    <label class="muted"><input type="checkbox" name="remember_payer" value="true"> запам'ятати платника</label>
+    <button type="submit">Провести</button>
+  </form>
+  <form method="post" action="/ui/transactions/{{ tx.id }}/ignore">
+    <input type="text" name="reason" value="Не оплата рахунку" size="18">
+    <button type="submit">Не оплата</button>
+  </form>
+</div>
+{% else %}
+<div class="card muted">Черга порожня.</div>
+{% endfor %}
+{% if pages > 1 %}
+<p>
+  {% if page > 1 %}<a href="/?status={{ status }}&page={{ page - 1 }}">← назад</a>{% endif %}
+  <span class="muted">сторінка {{ page }} з {{ pages }}</span>
+  {% if page < pages %}<a href="/?status={{ status }}&page={{ page + 1 }}">далі →</a>{% endif %}
+</p>
+{% endif %}
+{% endblock %}
